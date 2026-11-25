@@ -101,7 +101,8 @@ body {
   will-change: transform, opacity;
 }
 
-.step-card.active {
+.step-card.active,
+.step-card.is-active {
   border-color: #FF5E1E;
   background: rgba(22, 32, 51, 0.95);
   box-shadow: 0 10px 30px -10px rgba(255, 94, 30, 0.3);

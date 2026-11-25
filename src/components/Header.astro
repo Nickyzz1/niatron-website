@@ -3,14 +3,14 @@ import { company, navigationLinks } from '../data/niatronConfig';
 ---
 
 <header class="fixed top-0 inset-x-0 z-50 bg-[#0B101B]/90 backdrop-blur-md border-b border-slate-800/80">
-  <div class="max-w-5xl mx-auto px-6 sm:px-10 h-20 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-[#FF5E1E] rounded-lg">
-      <div class="w-9 h-9 rounded bg-[#FF5E1E] flex items-center justify-center text-white font-bold text-lg shadow-sm group-hover:bg-[#E04E14] transition-colors">
+  <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus:ring-2 focus:ring-[#FF5E1E] rounded-lg">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#FF5E1E] flex items-center justify-center text-white font-bold text-base sm:text-lg shadow-sm group-hover:bg-[#E04E14] transition-colors shrink-0">
         N
       </div>
       <div>
-        <span class="text-xl font-bold tracking-tight text-white block leading-none font-display">NIATRON</span>
-        <span class="text-[13px] text-slate-400 block mt-0.5 font-normal">Componentes & Sistemas Eletrônicos</span>
+        <span class="text-lg sm:text-xl font-bold tracking-tight text-white block leading-none font-display">NIATRON</span>
+        <span class="hidden md:block text-[13px] text-slate-400 mt-0.5 font-normal">Componentes & Sistemas Eletrônicos</span>
       </div>
     </a>
 
@@ -25,16 +25,16 @@ import { company, navigationLinks } from '../data/niatronConfig';
       ))}
     </nav>
 
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-4 shrink-0">
       <a
         href={`tel:${company.phoneClean}`}
-        class="hidden sm:inline text-[14px] font-mono-spec text-slate-300 hover:text-white transition-colors"
+        class="hidden md:inline text-[14px] font-mono-spec text-slate-300 hover:text-white transition-colors"
       >
         {company.phone}
       </a>
       <a
         href="#contato"
-        class="px-4 py-2.5 text-[14px] font-semibold text-white bg-[#FF5E1E] hover:bg-[#E04E14] rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#FF5E1E] focus:ring-offset-2 focus:ring-offset-[#0B101B]"
+        class="hidden md:inline-flex px-4 py-2.5 text-[14px] font-semibold text-white bg-[#FF5E1E] hover:bg-[#E04E14] rounded-lg transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#FF5E1E] focus:ring-offset-2 focus:ring-offset-[#0B101B]"
       >
         Solicitar Cotação
       </a>
@@ -53,20 +53,26 @@ import { company, navigationLinks } from '../data/niatronConfig';
 
   <div
     id="mobile-menu"
-    class="hidden md:hidden border-b border-slate-800 bg-[#0F172A] px-6 py-4 space-y-3"
+    class="hidden md:hidden border-b border-slate-800 bg-[#0F172A] px-5 py-4 space-y-3"
   >
     {navigationLinks.map((link) => (
       <a
         href={link.href}
-        class="mobile-nav-link block text-base font-medium text-slate-200 hover:text-[#FF5E1E] py-1 transition-colors"
+        class="mobile-nav-link block text-base font-medium text-slate-200 hover:text-[#FF5E1E] py-1.5 transition-colors"
       >
         {link.label}
       </a>
     ))}
-    <div class="pt-3 border-t border-slate-800 flex flex-col gap-2">
+    <div class="pt-3 border-t border-slate-800 flex flex-col gap-3">
+      <a
+        href="#contato"
+        class="mobile-nav-link block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[#FF5E1E] hover:bg-[#E04E14] rounded-lg transition-colors"
+      >
+        Solicitar Cotação
+      </a>
       <a
         href={`tel:${company.phoneClean}`}
-        class="text-sm font-mono-spec text-slate-300"
+        class="text-sm font-mono-spec text-slate-400 text-center"
       >
         Tel: {company.phone}
       </a>
