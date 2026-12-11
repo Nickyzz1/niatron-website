@@ -1,0 +1,696 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppPopup from '../components/WhatsAppPopup.astro';
+import { company, products, productCategories } from '../data/niatronConfig';
+---
+
+<Layout
+  title="Niatron | Todos os Produtos em Linha"
+  description="Catálogo completo com os 18 equipamentos eletroeletrônicos oficiais da Niatron fabricados em Curitiba/PR."
+>
+  <Header />
+
+  <main class="pt-16 sm:pt-20">
+    <section class="pt-7 pb-10 md:pt-8 md:pb-12 bg-[#0B101B] border-b border-slate-800 tech-grid-bg">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <nav aria-label="Navegação da página" class="flex items-center gap-2.5">
+              <a
+                href="/"
+                class="inline-flex items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-md bg-slate-800/60 hover:bg-slate-800 border border-slate-700/80 hover:border-[#FF5E1E] text-[12px] font-medium text-slate-300 hover:text-white transition-colors"
+              >
+                <svg class="w-3 h-3 text-[#FF5E1E]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Voltar ao início
+              </a>
+              <span class="text-[12px] font-mono-spec text-slate-500">/</span>
+              <span class="text-[12px] font-mono-spec text-slate-300">Produtos</span>
+            </nav>
+
+            <div class="space-y-2.5 pt-1">
+              <span class="text-[12px] sm:text-[13px] font-mono-spec font-semibold uppercase tracking-wider text-[#FF5E1E] block">
+                Linha completa Niatron
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight font-display">
+                Todos os Produtos em Linha
+              </h1>
+              <p class="text-[15px] sm:text-[16px] text-slate-300 leading-relaxed max-w-xl">
+                Equipamentos desenvolvidos e fabricados em Curitiba/PR para telemetria, rastreamento de frotas, monitoramento de temperatura e automação.
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex items-center justify-center">
+            <div class="w-full h-[200px] sm:h-[240px] relative">
+              <canvas id="produtos-hero-3d" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-10 sm:py-14 bg-[#F8FAFC] text-slate-900 border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div id="catalog-top" class="scroll-mt-24 sm:scroll-mt-28 rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <label class="relative flex-1">
+              <span class="sr-only">Buscar produto</span>
+              <svg class="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
+              </svg>
+              <input
+                id="search"
+                type="search"
+                placeholder="Buscar por nome, protocolo ou recurso (ex.: RS-232, RFID, 12V)"
+                class="w-full h-11 pl-11 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-[14px] sm:text-[15px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-[#FF5E1E] focus:outline-none transition-colors"
+              />
+            </label>
+
+            <label class="relative sm:w-52">
+              <span class="sr-only">Ordenar</span>
+              <select
+                id="sort"
+                class="appearance-none w-full h-11 pl-4 pr-10 rounded-xl bg-slate-50 border border-slate-200 text-[14px] sm:text-[15px] text-slate-800 focus:bg-white focus:border-[#FF5E1E] focus:outline-none transition-colors cursor-pointer"
+              >
+                <option value="default">Ordem do catálogo</option>
+                <option value="az">Nome (A → Z)</option>
+                <option value="za">Nome (Z → A)</option>
+              </select>
+              <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto chip-scroll pb-0.5" id="chips" role="tablist" aria-label="Categorias"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 mt-6 mb-5 min-h-[28px]">
+          <p id="result-info" class="text-[14px] text-slate-600"></p>
+          <button id="clear-btn" type="button" class="hidden text-[13px] font-semibold text-[#FF5E1E] hover:text-[#E04E14] transition-colors">
+            Limpar filtros
+          </button>
+        </div>
+
+        <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+
+        <div id="empty" class="hidden text-center py-16 rounded-2xl border border-dashed border-slate-300 bg-white">
+          <div class="text-[16px] font-semibold text-slate-800">Nenhum produto encontrado</div>
+          <p class="text-[14px] text-slate-500 mt-1">Tente outro termo ou limpe os filtros.</p>
+        </div>
+
+        <div id="pagination" class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4"></div>
+
+        <div class="mt-12 sm:mt-14 rounded-2xl bg-[#0F172A] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-1.5">
+            <h2 class="text-lg sm:text-xl font-bold font-display">Precisa de uma solução customizada ou cotação em lote?</h2>
+            <p class="text-[14px] sm:text-[15px] text-slate-300">
+              Fale com a fábrica em Curitiba/PR pelo telefone {company.phone} ou envie uma mensagem.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <a href="/" class="px-5 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-[14px] text-center transition-colors">
+              ← Página inicial
+            </a>
+            <a href="/#contato" class="px-5 py-3 rounded-lg bg-[#FF5E1E] hover:bg-[#E04E14] text-white font-semibold text-[14px] text-center transition-colors">
+              Solicitar Cotação
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+  <WhatsAppPopup />
+
+  <div id="modal" class="hidden fixed inset-0 z-[60] items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl bg-[#131C2E] border border-slate-700 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 p-5 sm:p-6 pb-4 border-b border-slate-800">
+        <div>
+          <div id="modal-cat" class="text-[12px] font-mono-spec font-semibold uppercase tracking-wider text-[#FF5E1E]"></div>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-white mt-1 leading-snug font-display"></h3>
+          <div id="modal-version" class="text-[13px] font-mono-spec text-slate-400 mt-1"></div>
+        </div>
+        <button id="modal-close" type="button" class="text-slate-400 hover:text-white text-lg leading-none p-1" aria-label="Fechar">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-5">
+        <p id="modal-desc" class="text-[14px] sm:text-[15px] text-slate-300 leading-relaxed"></p>
+        <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+        <dl id="modal-specs" class="space-y-2 text-[14px]"></dl>
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <a
+            id="modal-wa"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 inline-flex items-center justify-center py-3 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[14px] transition-colors"
+          >
+            Pedir cotação pelo WhatsApp
+          </a>
+          <button
+            id="modal-close-2"
+            type="button"
+            class="py-3 px-5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-[14px] transition-colors"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script is:inline define:vars={{ PRODUCTS: products, CATS: productCategories, WA_NUMBER: company.whatsapp }}>
+  (function () {
+    const PER_PAGE = 9;
+    const state = { cat: 'all', q: '', sort: 'default', page: 1 };
+
+    const $ = (id) => document.getElementById(id);
+    const normStr = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    function filtered() {
+      const q = normStr(state.q.trim());
+      let list = PRODUCTS.filter(
+        (p) =>
+          (state.cat === 'all' || p.cat === state.cat) &&
+          (!q || normStr([p.name, p.desc, p.version || '', p.tags.join(' '), CATS[p.cat].label].join(' ')).includes(q))
+      );
+      if (state.sort === 'az') list = list.slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      if (state.sort === 'za') list = list.slice().sort((a, b) => b.name.localeCompare(a.name, 'pt-BR'));
+      return list;
+    }
+
+    function renderChips() {
+      const counts = { all: PRODUCTS.length };
+      Object.keys(CATS).forEach((k) => {
+        counts[k] = PRODUCTS.filter((p) => p.cat === k).length;
+      });
+      const items = [['all', 'Todos']].concat(Object.keys(CATS).map((k) => [k, CATS[k].label]));
+      $('chips').innerHTML = items
+        .map(
+          ([k, label]) =>
+            '<button type="button" role="tab" data-cat="' +
+            k +
+            '" aria-selected="' +
+            (state.cat === k) +
+            '" class="cat-chip shrink-0 inline-flex items-center gap-2 h-10 pl-4 pr-2.5 rounded-full border border-slate-200 bg-white text-[13.5px] sm:text-[14px] font-medium text-slate-700 hover:border-slate-400 ' +
+            (state.cat === k ? 'active' : '') +
+            '">' +
+            label +
+            '<span class="chip-count inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-slate-100 text-slate-600 text-[12px] font-semibold">' +
+            counts[k] +
+            '</span></button>'
+        )
+        .join('');
+    }
+
+    function cardHTML(p, i) {
+      const c = CATS[p.cat];
+      return (
+        '<article class="product-card card-in rounded-xl p-5 sm:p-6 flex flex-col" style="animation-delay:' +
+        i * 35 +
+        'ms">' +
+        '<div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">' +
+        '<span class="text-[12px] font-mono-spec font-semibold uppercase text-[#FF5E1E]">' +
+        c.label +
+        '</span>' +
+        '<svg class="w-6 h-6 text-slate-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">' +
+        c.icon +
+        '</svg>' +
+        '</div>' +
+        '<h2 class="text-[17px] sm:text-[18px] font-bold text-slate-900 leading-snug font-display">' +
+        p.name +
+        '</h2>' +
+        (p.version ? '<div class="text-[12px] font-mono-spec text-slate-500 mt-1">' + p.version + '</div>' : '') +
+        '<p class="clamp-3 text-[14px] text-slate-600 leading-relaxed mt-3">' +
+        p.desc +
+        '</p>' +
+        '<div class="flex flex-wrap gap-1.5 mt-4">' +
+        p.tags
+          .slice(0, 3)
+          .map(
+            (t) =>
+              '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11.5px] font-mono-spec text-slate-700">' +
+              t +
+              '</span>'
+          )
+          .join('') +
+        '</div>' +
+        '<button type="button" data-id="' +
+        p.id +
+        '" class="open-detail mt-auto pt-4 border-t border-slate-100 inline-flex items-center justify-between w-full text-[14px] font-semibold text-slate-900 hover:text-[#FF5E1E] transition-colors">' +
+        '<span>Ver detalhes</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>' +
+        '</button>' +
+        '</article>'
+      );
+    }
+
+    function pageList(total, cur) {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      const s = new Set([1, total, cur, cur - 1, cur + 1]);
+      const arr = [...s].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+      const out = [];
+      arr.forEach((n, i) => {
+        if (i && n - arr[i - 1] > 1) out.push('…');
+        out.push(n);
+      });
+      return out;
+    }
+
+    function renderPagination(total, from, to, count) {
+      const pg = $('pagination');
+      if (count === 0) {
+        pg.innerHTML = '';
+        return;
+      }
+      const nums = pageList(total, state.page)
+        .map((n) =>
+          n === '…'
+            ? '<span class="px-1 text-slate-400">…</span>'
+            : '<button type="button" data-page="' +
+              n +
+              '" class="page-btn ' +
+              (n === state.page ? 'active' : '') +
+              ' min-w-[40px] h-10 px-3 rounded-lg border border-slate-300 bg-white text-[14px] font-semibold text-slate-700 hover:border-slate-400" ' +
+              (n === state.page ? 'aria-current="page"' : '') +
+              '>' +
+              n +
+              '</button>'
+        )
+        .join('');
+      const nav = (label, target, disabled) =>
+        '<button type="button" data-page="' +
+        target +
+        '" ' +
+        (disabled ? 'disabled' : '') +
+        ' class="page-btn h-10 px-3.5 sm:px-4 rounded-lg border border-slate-300 bg-white text-[13px] sm:text-[14px] font-semibold text-slate-700 hover:border-slate-400 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-slate-300">' +
+        label +
+        '</button>';
+      pg.innerHTML =
+        '<p class="text-[14px] text-slate-600">Exibindo <strong class="text-slate-900">' +
+        from +
+        '–' +
+        to +
+        '</strong> de <strong class="text-slate-900">' +
+        count +
+        '</strong> produtos</p>' +
+        '<div class="flex items-center gap-2 flex-wrap justify-center">' +
+        nav('← Anterior', state.page - 1, state.page === 1) +
+        nums +
+        nav('Próxima →', state.page + 1, state.page === total) +
+        '</div>';
+    }
+
+    function render(scroll) {
+      const list = filtered();
+      const total = Math.max(1, Math.ceil(list.length / PER_PAGE));
+      if (state.page > total) state.page = total;
+      const start = (state.page - 1) * PER_PAGE;
+      const pageItems = list.slice(start, start + PER_PAGE);
+
+      renderChips();
+      $('grid').innerHTML = pageItems.map(cardHTML).join('');
+      $('empty').classList.toggle('hidden', list.length !== 0);
+      $('grid').classList.toggle('hidden', list.length === 0);
+      $('result-info').textContent =
+        list.length === PRODUCTS.length
+          ? 'Todos os produtos da linha'
+          : list.length + (list.length === 1 ? ' produto encontrado' : ' produtos encontrados');
+      $('clear-btn').classList.toggle('hidden', state.cat === 'all' && !state.q && state.sort === 'default');
+      renderPagination(total, list.length ? start + 1 : 0, start + pageItems.length, list.length);
+      if (scroll) $('catalog-top').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $('chips').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      state.cat = b.dataset.cat;
+      state.page = 1;
+      render(false);
+    });
+    $('search').addEventListener('input', (e) => {
+      state.q = e.target.value;
+      state.page = 1;
+      render(false);
+    });
+    $('sort').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      state.page = 1;
+      render(false);
+    });
+    $('clear-btn').addEventListener('click', () => {
+      state.cat = 'all';
+      state.q = '';
+      state.sort = 'default';
+      state.page = 1;
+      $('search').value = '';
+      $('sort').value = 'default';
+      render(false);
+    });
+    $('pagination').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-page]');
+      if (!b || b.disabled) return;
+      state.page = parseInt(b.dataset.page, 10);
+      render(true);
+    });
+    $('grid').addEventListener('click', (e) => {
+      const b = e.target.closest('.open-detail');
+      if (!b) return;
+      openModal(parseInt(b.dataset.id, 10));
+    });
+
+    function openModal(id) {
+      const p = PRODUCTS.find((x) => x.id === id);
+      if (!p) return;
+      $('modal-cat').textContent = CATS[p.cat].label;
+      $('modal-title').textContent = p.name;
+      $('modal-version').textContent = p.version || '';
+      $('modal-version').classList.toggle('hidden', !p.version);
+      $('modal-desc').textContent = p.desc;
+      $('modal-tags').innerHTML = p.tags
+        .map(
+          (t) =>
+            '<span class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-[12px] font-mono-spec text-slate-300">' +
+            t +
+            '</span>'
+        )
+        .join('');
+      const rows = [];
+      if (p.acompanha) rows.push(['Acompanha', p.acompanha]);
+      if (p.obs) rows.push(['Observações', p.obs]);
+      $('modal-specs').innerHTML = rows
+        .map(
+          (r) =>
+            '<div class="flex flex-col sm:flex-row gap-1 sm:gap-3 p-3 rounded-lg bg-slate-900/70 border border-slate-800"><dt class="sm:w-28 shrink-0 text-slate-400">' +
+            r[0] +
+            '</dt><dd class="text-slate-200">' +
+            r[1] +
+            '</dd></div>'
+        )
+        .join('');
+      $('modal-wa').href =
+        'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('Olá, gostaria de uma cotação do produto: ' + p.name);
+      const m = $('modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const m = $('modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    $('modal-close').addEventListener('click', closeModal);
+    $('modal-close-2').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => {
+      if (e.target === $('modal')) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    render(false);
+
+    (function () {
+      const canvas = $('produtos-hero-3d');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      let W = 0, H = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        W = canvas.clientWidth;
+        H = canvas.clientHeight;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+      const norm = (v) => {
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return [v[0] / l, v[1] / l, v[2] / l];
+      };
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+      let mouseNX = 0, mouseNY = 0, smX = 0, smY = 0, time = 0;
+      window.addEventListener(
+        'mousemove',
+        (e) => {
+          mouseNX = (e.clientX / window.innerWidth - 0.5) * 2;
+          mouseNY = (e.clientY / window.innerHeight - 0.5) * 2;
+        },
+        { passive: true }
+      );
+
+      function boxFaces(c, s) {
+        const hx = s[0] / 2, hy = s[1] / 2, hz = s[2] / 2;
+        const v = (x, y, z) => [c[0] + x * hx, c[1] + y * hy, c[2] + z * hz];
+        return [
+          { n: [1, 0, 0], v: [v(1, -1, -1), v(1, -1, 1), v(1, 1, 1), v(1, 1, -1)] },
+          { n: [-1, 0, 0], v: [v(-1, -1, 1), v(-1, -1, -1), v(-1, 1, -1), v(-1, 1, 1)] },
+          { n: [0, 1, 0], v: [v(-1, 1, -1), v(1, 1, -1), v(1, 1, 1), v(-1, 1, 1)] },
+          { n: [0, -1, 0], v: [v(-1, -1, 1), v(1, -1, 1), v(1, -1, -1), v(-1, -1, -1)] },
+          { n: [0, 0, 1], v: [v(-1, -1, 1), v(-1, 1, 1), v(1, 1, 1), v(1, -1, 1)] },
+          { n: [0, 0, -1], v: [v(1, -1, -1), v(1, 1, -1), v(-1, 1, -1), v(-1, -1, -1)] }
+        ];
+      }
+
+      function quad(c, w, d, y, axis) {
+        if (axis === 'y')
+          return [
+            [c[0] - w / 2, y, c[2] - d / 2],
+            [c[0] + w / 2, y, c[2] - d / 2],
+            [c[0] + w / 2, y, c[2] + d / 2],
+            [c[0] - w / 2, y, c[2] + d / 2]
+          ];
+        return [
+          [c[0] - w / 2, c[1] - d / 2, y],
+          [c[0] + w / 2, c[1] - d / 2, y],
+          [c[0] + w / 2, c[1] + d / 2, y],
+          [c[0] - w / 2, c[1] + d / 2, y]
+        ];
+      }
+
+      const top = (x, z, w, d, y, rgb) => ({ v: quad([x, 0, z], w, d, y, 'y'), n: [0, -1, 0], rgb });
+      const back = (x, y, w, h, z, rgb) => ({ v: quad([x, y, 0], w, h, z, 'z-'), n: [0, 0, -1], rgb });
+
+      const C = {
+        body: hex('#1C2638'),
+        base: hex('#111827'),
+        bezel: hex('#0F172A'),
+        lcd: hex('#071622'),
+        cyan: hex('#38BDF8'),
+        amber: hex('#FF8A4C'),
+        orange: hex('#FF5E1E'),
+        emerald: hex('#10B981'),
+        key: hex('#334155'),
+        steel: hex('#7C8CA3'),
+        rfidBg: hex('#131D30')
+      };
+
+      const makePiece = (c, s, rgb, metal, extra) => ({ c, s, rgb, metal: !!metal, extra: extra || null });
+
+      const basePiece = makePiece([0, 14, 0], [166, 8, 120], C.base, false);
+
+      const bodyPiece = makePiece([0, 0, 0], [184, 22, 136], C.body, true, {
+        decals: [
+          top(-86, 0, 4, 96, -11.2, C.orange),
+          top(86, 0, 4, 96, -11.2, C.orange),
+          back(-42, 0, 32, 3, -68.2, C.base),
+          back(-42, -5, 32, 3, -68.2, C.base),
+          back(-42, 5, 32, 3, -68.2, C.base),
+          back(42, 0, 32, 3, -68.2, C.base),
+          back(42, -5, 32, 3, -68.2, C.base),
+          back(42, 5, 32, 3, -68.2, C.base)
+        ]
+      });
+
+      const connPiece = makePiece([0, 0, -74], [34, 14, 14], C.steel, true, {
+        lines: [-9, -3, 3, 9].map((x) => ({ a: [x, 0, -81], b: [x, 0, -92], col: '#F5B942', w: 2.8 }))
+      });
+
+      const topPieces = [];
+      const addTop = (c, s, rgb, metal, extra) => topPieces.push(makePiece(c, s, rgb, metal, extra));
+
+      addTop([-22, -13, -34], [120, 4, 42], C.bezel, false, {
+        decals: [
+          top(-22, -34, 108, 32, -15.2, C.lcd),
+          top(-44, -41, 46, 3.5, -15.35, C.cyan),
+          top(-34, -33, 66, 3.5, -15.35, C.cyan),
+          top(-48, -25, 34, 3.5, -15.35, C.amber),
+          top(20, -25, 10, 4.5, -15.35, C.emerald)
+        ]
+      });
+
+      addTop([60, -13, -34], [38, 4, 42], C.rfidBg, false, {
+        decals: [
+          top(60, -34, 26, 26, -15.2, C.orange),
+          top(60, -34, 20, 20, -15.3, C.rfidBg),
+          top(60, -34, 8, 8, -15.35, C.orange)
+        ]
+      });
+
+      const cols = [-54, -18, 18, 54];
+      const rows = [6, 27, 48];
+      rows.forEach((z, r) => {
+        cols.forEach((x, c) => {
+          let col = C.key;
+          if (r === 2 && c === 3) col = C.orange;
+          else if (r === 2 && c === 0) col = C.emerald;
+          addTop([x, -14, z], [26, 6, 14], col, false);
+        });
+      });
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const CAM = 920, FOCAL = Math.min(W, H) * 2.55;
+        const AX = W * 0.5 + smX * 10, AY = H * 0.52 + Math.sin(time * 1.1) * 5 + smY * 6;
+        const yaw = time * 0.34 + smX * 0.45;
+        const pitch = clamp(0.62 + smY * 0.18, 0.36, 0.88);
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const L1 = norm([-0.35 + smX * 0.25, -0.7, 0.62]);
+        const L2 = norm([0.8, -0.2, 0.5]);
+
+        const rot = (p) => {
+          const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+          return [x1, p[1] * cp + z1 * sp, -p[1] * sp + z1 * cp];
+        };
+        const proj = (r) => {
+          const s = FOCAL / (CAM - r[2]);
+          return [AX + r[0] * s, AY + r[1] * s];
+        };
+        const P = (p) => proj(rot(p));
+        const vis = (n3, c3) => n3[0] * (-c3[0]) + n3[1] * (-c3[1]) + n3[2] * (CAM - c3[2]) > 0;
+        const shade = (rgb, n, metal) => {
+          const d1 = Math.max(0, dot(n, L1)), d2 = Math.max(0, dot(n, L2));
+          const k = 0.32 + 0.84 * d1 + 0.30 * d2, spk = metal ? Math.pow(d1, 8) * 70 : 0;
+          const f = (c) => clamp(Math.round(c * k + spk), 0, 255);
+          return 'rgb(' + f(rgb[0]) + ',' + f(rgb[1]) + ',' + f(rgb[2]) + ')';
+        };
+        const poly = (pts, fill, stroke) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (stroke) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 0.8;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+        };
+        const ring = (cx, cz, rx, rz, y, n) => {
+          const a = [];
+          for (let i = 0; i < n; i++) {
+            const t = (i / n) * Math.PI * 2;
+            a.push(P([cx + Math.cos(t) * rx, y, cz + Math.sin(t) * rz]));
+          }
+          return a;
+        };
+        const glow = (q, r, rgb, a) => {
+          const g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
+          g.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(2) + ')');
+          g.addColorStop(1, 'rgba(' + rgb + ',0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(q[0], q[1], r, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        const drawPiece = (pc) => {
+          boxFaces(pc.c, pc.s).forEach((f) => {
+            const rv = f.v.map(rot), cc = [0, 0, 0];
+            rv.forEach((r) => {
+              cc[0] += r[0] / 4;
+              cc[1] += r[1] / 4;
+              cc[2] += r[2] / 4;
+            });
+            const n3 = rot(f.n);
+            if (!vis(n3, cc)) return;
+            poly(rv.map(proj), shade(pc.rgb, n3, pc.metal), 'rgba(255,255,255,0.12)');
+            if (pc.extra && pc.extra.decals) {
+              pc.extra.decals.forEach((d) => {
+                if (d.n[0] !== f.n[0] || d.n[1] !== f.n[1] || d.n[2] !== f.n[2]) return;
+                poly(d.v.map(P), shade(d.rgb, n3, false), null);
+              });
+            }
+          });
+          if (pc.extra && pc.extra.lines) {
+            pc.extra.lines.forEach((l) => {
+              const a = P(l.a), b = P(l.b);
+              ctx.beginPath();
+              ctx.moveTo(a[0], a[1]);
+              ctx.lineTo(b[0], b[1]);
+              ctx.strokeStyle = l.col;
+              ctx.lineWidth = l.w;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            });
+          }
+        };
+
+        const bg = ctx.createRadialGradient(AX, AY, 8, AX, AY, Math.max(W, H) * 0.55);
+        bg.addColorStop(0, 'rgba(255,94,30,0.10)');
+        bg.addColorStop(1, 'rgba(255,94,30,0)');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        poly(ring(0, 0, 140, 102, 30, 36), 'rgba(0,0,0,0.36)', null);
+        const orb = ring(0, 0, 165, 165, 30, 72);
+        ctx.beginPath();
+        orb.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(255,94,30,0.18)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 7]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawPiece(basePiece);
+        if (rot(connPiece.c)[2] < rot(bodyPiece.c)[2]) {
+          drawPiece(connPiece);
+          drawPiece(bodyPiece);
+        } else {
+          drawPiece(bodyPiece);
+          drawPiece(connPiece);
+        }
+
+        topPieces.forEach((pc) => {
+          pc.r = rot(pc.c);
+        });
+        topPieces.sort((a, b) => a.r[2] - b.r[2]);
+        topPieces.forEach(drawPiece);
+
+        glow(P([20, -16, -25]), 12, '16,185,129', 0.75 * (0.55 + 0.45 * Math.sin(time * 2.8)));
+        glow(P([60, -16, -34]), 14, '255,94,30', 0.55 * (0.55 + 0.45 * Math.sin(time * 2.2 + 1)));
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        time += dt;
+        const k = 1 - Math.exp(-5 * dt);
+        smX += (mouseNX - smX) * k;
+        smY += (mouseNY - smY) * k;
+        if (canvas.clientWidth !== W || canvas.clientHeight !== H) resize();
+        const r = canvas.getBoundingClientRect();
+        if (W > 0 && r.bottom > 0 && r.top < window.innerHeight) draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
+</script>
