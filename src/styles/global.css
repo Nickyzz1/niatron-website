@@ -108,8 +108,69 @@ body {
   box-shadow: 0 10px 30px -10px rgba(255, 94, 30, 0.3);
 }
 
+.cat-chip {
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
 .cat-chip.active {
+  background-color: #0F172A;
+  border-color: #0F172A;
+  color: #FFFFFF;
+}
+
+.cat-chip.active .chip-count {
+  background-color: #FF5E1E;
+  color: #FFFFFF;
+}
+
+.product-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.product-card:hover {
+  border-color: #FF5E1E;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.10);
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chip-scroll {
+  scrollbar-width: none;
+}
+
+.chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.page-btn {
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.page-btn.active {
   background-color: #FF5E1E;
   border-color: #FF5E1E;
   color: #FFFFFF;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-in {
+  animation: cardIn 0.35s ease both;
 }

@@ -52,10 +52,10 @@ export const company = {
 };
 
 export const navigationLinks = [
-  { label: 'Anatomia', href: '#anatomia' },
-  { label: 'Componentes', href: '#componentes' },
-  { label: 'Engenharia & Fábrica', href: '#engenharia' },
-  { label: 'Contato', href: '#contato' },
+  { label: 'Anatomia', href: '/#anatomia' },
+  { label: 'Componentes', href: '/#componentes' },
+  { label: 'Engenharia & Fábrica', href: '/#engenharia' },
+  { label: 'Contato', href: '/#contato' },
   { label: 'Produtos', href: '/produtos' },
 ];
 
